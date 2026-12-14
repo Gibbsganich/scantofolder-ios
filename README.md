@@ -39,7 +39,7 @@ Einmalig vorher:
    `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
 
 Datenschutzerklärung: [DATENSCHUTZ.md](DATENSCHUTZ.md) – Adresse für App Store Connect:
-https://github.com/Gibbsganich/scantofolder/blob/main/DATENSCHUTZ.md
+https://github.com/Gibbsganich/scantofolder-ios/blob/main/DATENSCHUTZ.md
 
 ## Projektstruktur
 

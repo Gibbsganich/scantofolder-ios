@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import MessageUI
 
 /// Nach dem Scan: Vorschau, Dateiname, Zielordner wählen, Speichern oder Teilen
 struct ReviewView: View {
@@ -25,6 +26,11 @@ struct ReviewView: View {
     @State private var PickRoot = false
     @State private var PreviewPage: ScannedPage?
     @State private var DidSetUp = false
+    @State private var BusyText = "Wird gespeichert …"
+    @State private var Mail: MailDraft?
+    @State private var CloudStatus: String?
+
+    private var Cloud: CloudSettings { CloudSettings.Shared }
 
     var body: some View {
         NavigationStack {
@@ -92,12 +98,16 @@ struct ReviewView: View {
                     do { try Folders.SetRoot(Url) } catch { ErrorText = error.localizedDescription }
                 }
             }
+            .sheet(item: $Mail) { Draft in
+                MailComposeView(Draft: Draft) { Mail = nil }
+                    .ignoresSafeArea()
+            }
             .sheet(item: $PreviewPage) { Page in
                 PagePreview(Page: Page)
             }
             .overlay {
                 if Busy {
-                    ProgressView("Wird gespeichert …")
+                    ProgressView(BusyText)
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
@@ -302,13 +312,20 @@ struct ReviewView: View {
                     .foregroundStyle(SelectedPath == nil ? Color.secondary : Color.primary)
                 Spacer(minLength: 0)
             }
-            HStack(spacing: 12) {
-                Button(action: Share) {
-                    Label("Teilen", systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-
+            if let CloudStatus {
+                Label(CloudStatus, systemImage: "checkmark.icloud")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            HStack(spacing: 10) {
+                SmallButton("E-Mail", Symbol: "envelope", Action: SendEmail)
+                SmallButton("Cloud", Symbol: "icloud.and.arrow.up", Action: UploadToCloud)
+                SmallButton("Teilen", Symbol: "square.and.arrow.up", Action: Share)
+            }
+            .controlSize(.regular)
+            HStack {
                 Button(action: Save) {
                     Label("Speichern", systemImage: "tray.and.arrow.down.fill")
                         .fontWeight(.semibold)
@@ -327,7 +344,92 @@ struct ReviewView: View {
         .background(.bar)
     }
 
+    private func SmallButton(_ Title: String, Symbol: String, Action: @escaping () -> Void) -> some View {
+        Button(action: Action) {
+            VStack(spacing: 3) {
+                Image(systemName: Symbol)
+                    .font(.body)
+                Text(Title)
+                    .font(.caption)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 2)
+        }
+        .buttonStyle(.bordered)
+    }
+
     // MARK: Aktionen
+
+    /// Erstellt das PDF im Hintergrund
+    private func MakePdf() async -> (Data: Data, Name: String) {
+        let PagesCopy = Pages
+        let Name = FileNamer.Clean(FileName)
+        let Pdf = await Task.detached(priority: .userInitiated) {
+            PdfBuilder.Build(Pages: PagesCopy, Title: Name)
+        }.value
+        return (Pdf, Name)
+    }
+
+    private func SendEmail() {
+        BusyText = "PDF wird erstellt …"
+        Busy = true
+        Task {
+            let Pdf = await MakePdf()
+            Busy = false
+            let FileName = Pdf.Name + ".pdf"
+            let PageText = Pages.count == 1 ? "1 Seite" : "\(Pages.count) Seiten"
+            if MFMailComposeViewController.canSendMail() {
+                Mail = MailDraft(
+                    Recipient: Cloud.EmailAddress.trimmingCharacters(in: .whitespaces),
+                    Subject: Cloud.MailSubject(FileName: Pdf.Name),
+                    Body: "Anbei der Scan „\(FileName)“ (\(PageText)).",
+                    Attachment: Pdf.Data,
+                    FileName: FileName
+                )
+            } else {
+                // Kein Konto in Apple Mail: Anhänge gehen nur über das Teilen-Menü (z. B. Outlook)
+                if let Url = WriteTemporary(Pdf.Data, Name: Pdf.Name) {
+                    SharePresenter.Present([Url])
+                } else {
+                    ErrorText = "Das PDF konnte nicht erstellt werden."
+                }
+            }
+        }
+    }
+
+    private func UploadToCloud() {
+        BusyText = "Wird hochgeladen …"
+        Busy = true
+        Task {
+            let Pdf = await MakePdf()
+            let FileName = Pdf.Name + ".pdf"
+            do {
+                try await CloudUploader.Upload(Pdf.Data, FileName: FileName, Prefs: Cloud)
+                Busy = false
+                if Cloud.FinishAfterUpload {
+                    OnSaved("„\(FileName)“ in der Cloud gespeichert")
+                } else {
+                    CloudStatus = "In der Cloud gespeichert: \(FileName)"
+                }
+            } catch {
+                Busy = false
+                ErrorText = error.localizedDescription
+            }
+        }
+    }
+
+    private func WriteTemporary(_ Pdf: Data, Name: String) -> URL? {
+        let Folder = FileManager.default.temporaryDirectory.appendingPathComponent("Teilen", isDirectory: true)
+        try? FileManager.default.removeItem(at: Folder)
+        try? FileManager.default.createDirectory(at: Folder, withIntermediateDirectories: true)
+        let File = Folder.appendingPathComponent(Name + ".pdf")
+        do {
+            try Pdf.write(to: File, options: .atomic)
+            return File
+        } catch {
+            return nil
+        }
+    }
 
     private func SetUp() {
         guard !DidSetUp else { return }
@@ -348,6 +450,7 @@ struct ReviewView: View {
         guard let Path = SelectedPath, let Folder = Folders.Url(for: Path) else { return }
         let PagesCopy = Pages
         let Name = FileNamer.Clean(FileName)
+        BusyText = "Wird gespeichert …"
         Busy = true
         Task {
             do {
@@ -366,25 +469,12 @@ struct ReviewView: View {
     }
 
     private func Share() {
-        let PagesCopy = Pages
-        let Name = FileNamer.Clean(FileName)
+        BusyText = "PDF wird erstellt …"
         Busy = true
         Task {
-            let Url = await Task.detached(priority: .userInitiated) { () -> URL? in
-                let Data = PdfBuilder.Build(Pages: PagesCopy, Title: Name)
-                let Folder = FileManager.default.temporaryDirectory.appendingPathComponent("Teilen", isDirectory: true)
-                try? FileManager.default.removeItem(at: Folder)
-                try? FileManager.default.createDirectory(at: Folder, withIntermediateDirectories: true)
-                let File = Folder.appendingPathComponent(Name + ".pdf")
-                do {
-                    try Data.write(to: File, options: .atomic)
-                    return File
-                } catch {
-                    return nil
-                }
-            }.value
+            let Pdf = await MakePdf()
             Busy = false
-            if let Url {
+            if let Url = WriteTemporary(Pdf.Data, Name: Pdf.Name) {
                 SharePresenter.Present([Url])
             } else {
                 ErrorText = "Das PDF konnte nicht erstellt werden."
@@ -454,5 +544,46 @@ enum SharePresenter {
             Popover.permittedArrowDirections = [.down]
         }
         Top.present(Controller, animated: true)
+    }
+}
+
+/// Inhalt einer E-Mail mit dem PDF als Anhang
+struct MailDraft: Identifiable {
+    let id = UUID()
+    let Recipient: String
+    let Subject: String
+    let Body: String
+    let Attachment: Data
+    let FileName: String
+}
+
+struct MailComposeView: UIViewControllerRepresentable {
+    let Draft: MailDraft
+    let OnFinish: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(OnFinish: OnFinish) }
+
+    func makeUIViewController(context: Context) -> MFMailComposeViewController {
+        let Controller = MFMailComposeViewController()
+        Controller.mailComposeDelegate = context.coordinator
+        if !Draft.Recipient.isEmpty { Controller.setToRecipients([Draft.Recipient]) }
+        Controller.setSubject(Draft.Subject)
+        Controller.setMessageBody(Draft.Body, isHTML: false)
+        Controller.addAttachmentData(Draft.Attachment, mimeType: "application/pdf", fileName: Draft.FileName)
+        return Controller
+    }
+
+    func updateUIViewController(_ uiViewController: MFMailComposeViewController, context: Context) { }
+
+    final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
+        let OnFinish: () -> Void
+
+        init(OnFinish: @escaping () -> Void) {
+            self.OnFinish = OnFinish
+        }
+
+        func mailComposeController(_ controller: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?) {
+            OnFinish()
+        }
     }
 }

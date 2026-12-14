@@ -12,6 +12,8 @@ Mehrseitige Dokumente scannen, daraus ein **durchsuchbares PDF** (Texterkennung)
 3. **Ablegen:** Es erscheinen der Ablageordner und alle Unterordner (aufklappbar, mit Suche und „Zuletzt verwendet“).
    - Dateiname anpassen (Vorschlag aus den Einstellungen, z. B. `2026-12-14 09-15 Scan`)
    - Zielordner antippen → **Speichern**. Gibt es den Namen schon, wird „(2)“ angehängt.
+   - **E-Mail** öffnet eine neue E-Mail mit dem PDF als Anhang (Empfänger und Betreff aus den Einstellungen).
+   - **Cloud** lädt das PDF per WebDAV in die Nextcloud (DMP-Cloud) – wie in Dictate per Upload-Link oder Benutzerkonto.
    - **Teilen** öffnet das übliche Teilen-Menü (Mail, AirDrop, andere Apps …).
    - Weitere Seiten hinzuscannen (+), einzelne Seiten löschen (lange drücken), neuen Ordner anlegen.
 4. Nach dem Speichern startet automatisch der nächste Scan (abschaltbar).
@@ -20,6 +22,9 @@ Mehrseitige Dokumente scannen, daraus ein **durchsuchbares PDF** (Texterkennung)
 
 - **Ablageordner:** ein Ordner in iCloud Drive (Auswahl über „Dateien“)
 - **Dateiname:** Bezeichnung, Datum voranstellen
+- **E-Mail:** Empfänger, Betreff (Präfix)
+- **Cloud:** Zugang per öffentlichem Upload-Link oder Benutzerkonto (WebDAV-Ordneradresse, Benutzer, App-Passwort);
+  wahlweise nach dem Upload neuer Scan. Passwörter liegen im Schlüsselbund.
 - **Texterkennung**, **Bildqualität** (Klein/Mittel/Hoch), Scanner beim Start öffnen, nach dem Speichern neuer Scan
 
 ## App bauen
@@ -51,4 +56,5 @@ https://github.com/Gibbsganich/scantofolder-ios/blob/main/DATENSCHUTZ.md
 
 | Version | Änderungen |
 |---|---|
+| 1.1.0 | Buttons „E-Mail“ (PDF als Anhang) und „Cloud“ (Upload in die Nextcloud) mit Einstellungen wie in Dictate |
 | 1.0.0 | Erste Version: mehrseitiger Scan, durchsuchbares PDF, Ordnerbaum aus iCloud, Speichern, Teilen, automatischer neuer Scan |

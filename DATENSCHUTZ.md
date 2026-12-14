@@ -1,6 +1,6 @@
 # Datenschutzerklärung für die App „ScanToFolder“
 
-Stand: 14. Dezember 2026
+Stand: 14. Dezember 2026 (Version 1.1)
 
 ## 1. Verantwortlicher
 
@@ -37,14 +37,22 @@ Speichern auswählt. Liegt dieser Ordner in iCloud Drive, synchronisiert iOS die
 diese Verarbeitung erfolgt durch Apple in eigener Verantwortung bzw. im Rahmen des Vertrags zwischen Nutzer und Apple.
 Der Anbieter der App hat keinen Zugriff darauf.
 
+**E-Mail-Versand:** Das PDF wird als Anhang an das E-Mail-Programm des Geräts übergeben. Empfänger, Betreff und Inhalt
+legt der Nutzer fest; versendet wird über das E-Mail-Konto des Nutzers. Der Anbieter erhält davon keine Kenntnis.
+
+**Upload in die Nextcloud:** Das PDF wird direkt an den vom Nutzer in den Einstellungen eingetragenen Nextcloud-Server
+übertragen (verschlüsselt per HTTPS, sofern die eingetragene Adresse dies vorsieht). Verantwortlich für die dortige
+Verarbeitung ist der Betreiber dieses Servers. Der Anbieter der App hat keinen Zugriff auf den Server oder die
+Zugangsdaten.
+
 **Teilen:** Über das Teilen-Menü von iOS wird das PDF an eine vom Nutzer gewählte App oder ein Gerät (z. B. Mail,
 AirDrop) übergeben. Für die weitere Verarbeitung gelten die Bestimmungen der jeweiligen App bzw. des jeweiligen Anbieters.
 
 ## 6. Speicherung auf dem Gerät
 
-Die Einstellungen (u. a. ein Verweis auf den gewählten Ablageordner und die zuletzt verwendeten Ordner) werden lokal im
+Die Einstellungen (u. a. ein Verweis auf den gewählten Ablageordner und die zuletzt verwendeten Ordner, E-Mail-Empfänger und Cloud-Adresse) werden lokal im
 Speicherbereich der App gespeichert. Ob diese in eine Gerätesicherung einbezogen werden, richtet sich nach den
-Einstellungen des Nutzers in iOS. Beim Löschen der App werden diese Daten entfernt; gespeicherte PDF-Dateien bleiben im
+Einstellungen des Nutzers in iOS. Kennwörter für die Nextcloud werden im Schlüsselbund von iOS abgelegt. Beim Löschen der App werden diese Daten entfernt; gespeicherte PDF-Dateien bleiben im
 gewählten Ordner erhalten.
 
 ## 7. Bereitstellung über Apple (App Store und TestFlight)

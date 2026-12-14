@@ -2,7 +2,7 @@
 import os, time, json, urllib.request, urllib.parse
 import jwt
 
-BundleId = "com.gibbsganich.scantofolder"
+BundleId = os.environ.get("BUNDLE_ID") or "com.gibbsganich.scantofolder"
 KeyId = os.environ["ASC_KEY_ID"]
 Issuer = os.environ["ASC_ISSUER_ID"]
 Key = os.environ["ASC_KEY_P8"]

@@ -3,6 +3,10 @@ name: TestFlight-Status prüfen
 # Nur lesend: zeigt, ob Apple den hochgeladenen Build verarbeitet hat und welcher Testgruppe er zugeordnet ist.
 on:
   workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: Bundle-ID (leer = ScanToFolder)
+        required: false
 
 jobs:
   status:
@@ -16,4 +20,5 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
         run: python3 tools/testflight_status.py

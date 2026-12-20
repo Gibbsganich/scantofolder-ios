@@ -8,6 +8,8 @@ struct ReviewView: View {
     let OnAddPages: () -> Void
     let OnSaved: (String) -> Void
     let OnDiscard: () -> Void
+    var InitialFileName: String? = nil
+    var OnAddFiles: () -> Void = {}
 
     @ObservedObject private var Folders = FolderStore.Shared
     @StateObject private var Tree = FolderTreeModel()
@@ -143,7 +145,10 @@ struct ReviewView: View {
                             }
                         }
                     }
-                    Button(action: OnAddPages) {
+                    Menu {
+                        Button("Seiten scannen", systemImage: "camera.viewfinder", action: OnAddPages)
+                        Button("PDF oder Bild hinzufügen", systemImage: "doc.badge.plus", action: OnAddFiles)
+                    } label: {
                         VStack(spacing: 6) {
                             Image(systemName: "plus")
                                 .font(.title2)
@@ -293,10 +298,13 @@ struct ReviewView: View {
             .accessibilityLabel("Neuer Ordner")
             .disabled(Folders.RootUrl == nil)
 
-            Button(action: OnAddPages) {
+            Menu {
+                Button("Seiten scannen", systemImage: "camera.viewfinder", action: OnAddPages)
+                Button("PDF oder Bild hinzufügen", systemImage: "doc.badge.plus", action: OnAddFiles)
+            } label: {
                 Image(systemName: "doc.badge.plus")
             }
-            .accessibilityLabel("Seiten hinzuscannen")
+            .accessibilityLabel("Seiten hinzufügen")
         }
     }
 
@@ -434,7 +442,7 @@ struct ReviewView: View {
     private func SetUp() {
         guard !DidSetUp else { return }
         DidSetUp = true
-        FileName = FileNamer.Make(Prefix: FilePrefix, DateFirst: DateFirst)
+        FileName = InitialFileName.map { FileNamer.Clean($0) } ?? FileNamer.Make(Prefix: FilePrefix, DateFirst: DateFirst)
         Tree.Configure(Root: Folders.RootUrl)
         guard Folders.RootUrl != nil else { return }
         Tree.LoadIfNeeded("")
@@ -508,7 +516,7 @@ private struct PagePreview: View {
     var body: some View {
         NavigationStack {
             ScrollView([.horizontal, .vertical]) {
-                if let Image = UIImage(data: Page.JpegData) {
+                if let Image = Page.LargeImage() {
                     SwiftUI.Image(uiImage: Image)
                         .resizable()
                         .scaledToFit()

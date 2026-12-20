@@ -1,6 +1,6 @@
 # Datenschutzerklärung für die App „ScanToFolder“
 
-Stand: 14. Dezember 2026 (Version 1.1)
+Stand: 14. Dezember 2026 (Version 1.2)
 
 ## 1. Verantwortlicher
 
@@ -25,6 +25,9 @@ Die App ist so gebaut, dass der Anbieter **keine personenbezogenen Daten** der N
 Die App greift nur während eines vom Nutzer gestarteten Scans auf die Kamera zu (Dokumentenscanner von iOS).
 Die gescannten Seiten werden bis zum Speichern oder Verwerfen nur im Arbeitsspeicher der App gehalten; zum Teilen wird
 eine vorübergehende Kopie im Speicherbereich der App angelegt.
+
+**Übergebene Dateien:** Der Nutzer kann der App PDF- oder Bilddateien aus anderen Apps übergeben. Diese werden nur auf
+dem Gerät verarbeitet und wie ein Scan behandelt; eine vorübergehende Kopie wird nach dem Einlesen gelöscht.
 
 ## 4. Texterkennung auf dem Gerät
 

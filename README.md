@@ -18,6 +18,19 @@ Mehrseitige Dokumente scannen, daraus ein **durchsuchbares PDF** (Texterkennung)
    - Weitere Seiten hinzuscannen (+), einzelne Seiten löschen (lange drücken), neuen Ordner anlegen.
 4. Nach dem Speichern startet automatisch der nächste Scan (abschaltbar).
 
+## PDF- und Bilddateien übernehmen
+
+Statt zu scannen kann man der App auch vorhandene Dateien übergeben – das Scannen wird dann übersprungen und gleich die
+Ablage angezeigt:
+
+- in einer anderen App (Mail, Dateien, Safari …) **Teilen → ScanToFolder** bzw. **Öffnen in → ScanToFolder**
+- auf dem Startbildschirm **„PDF oder Bild öffnen“** (mehrere Dateien möglich)
+- in der Ablage über **+** weitere Dateien als Seiten anhängen
+
+PDF-Dateien werden unverändert gespeichert (z. B. signierte PDFs bleiben gültig), solange keine Seiten gelöscht oder
+hinzugefügt werden. Bilder werden wie Scans aufbereitet (Texterkennung). Bei einer einzelnen Datei wird ihr Name als
+Dateiname vorgeschlagen. Nach dem Speichern einer übergebenen Datei startet kein neuer Scan.
+
 ## Einstellungen
 
 - **Ablageordner:** ein Ordner in iCloud Drive (Auswahl über „Dateien“)
@@ -56,5 +69,6 @@ https://github.com/Gibbsganich/scantofolder-ios/blob/main/DATENSCHUTZ.md
 
 | Version | Änderungen |
 |---|---|
+| 1.2.0 | PDF- und Bilddateien übernehmen (Teilen/Öffnen in, „PDF oder Bild öffnen“, Anhängen über +); Scannen wird dabei übersprungen |
 | 1.1.0 | Buttons „E-Mail“ (PDF als Anhang) und „Cloud“ (Upload in die Nextcloud) mit Einstellungen wie in Dictate |
 | 1.0.0 | Erste Version: mehrseitiger Scan, durchsuchbares PDF, Ordnerbaum aus iCloud, Speichern, Teilen, automatischer neuer Scan |

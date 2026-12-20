@@ -1,6 +1,7 @@
 import UIKit
 import Vision
 import CoreText
+import PDFKit
 
 /// Eine erkannte Textzeile; Rechteck relativ zur Seite (0…1, Ursprung oben links)
 struct RecognizedLine {
@@ -8,15 +9,53 @@ struct RecognizedLine {
     let Box: CGRect
 }
 
-/// Eine gescannte Seite: komprimiertes Bild, erkannter Text, Vorschaubild
+/// Eine übergebene PDF-Datei; die Originaldaten bleiben erhalten (z. B. für signierte PDFs)
+final class ImportedPdf {
+    let Document: PDFDocument
+    let OriginalData: Data
+
+    init(Document: PDFDocument, OriginalData: Data) {
+        self.Document = Document
+        self.OriginalData = OriginalData
+    }
+}
+
+/// Eine Seite des Dokuments: gescannt/aus einem Bild (JPEG + erkannter Text) oder aus einer übergebenen PDF-Datei
 struct ScannedPage: Identifiable {
     let id = UUID()
     let JpegData: Data
     let PixelSize: CGSize
     let Lines: [RecognizedLine]
     let Thumbnail: UIImage
+    var PdfPage: PDFPage? = nil
+    var Source: ImportedPdf? = nil
 
-    var HasText: Bool { !Lines.isEmpty }
+    var HasText: Bool {
+        if let PdfPage {
+            return !(PdfPage.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        return !Lines.isEmpty
+    }
+
+    /// Große Ansicht für die Vorschau
+    func LargeImage() -> UIImage? {
+        if let PdfPage {
+            return PdfPage.thumbnail(of: CGSize(width: 1600, height: 1600), for: .mediaBox)
+        }
+        return UIImage(data: JpegData)
+    }
+
+    static func FromPdf(_ Page: PDFPage, Source: ImportedPdf) -> ScannedPage {
+        let Size = Page.bounds(for: .mediaBox).size
+        return ScannedPage(
+            JpegData: Data(),
+            PixelSize: Size,
+            Lines: [],
+            Thumbnail: Page.thumbnail(of: CGSize(width: 360, height: 360), for: .mediaBox),
+            PdfPage: Page,
+            Source: Source
+        )
+    }
 }
 
 enum PageProcessor {
@@ -69,8 +108,65 @@ enum PageProcessor {
 }
 
 enum PdfBuilder {
-    /// Erzeugt ein PDF: je Seite das Bild und darüber unsichtbarer, durchsuchbarer Text
+    /// Erzeugt das PDF. Bildseiten bekommen unsichtbaren, durchsuchbaren Text; PDF-Seiten werden übernommen.
     static func Build(Pages: [ScannedPage], Title: String) -> Data {
+        if Pages.allSatisfy({ $0.PdfPage == nil }) {
+            return BuildImages(Pages: Pages, Title: Title)
+        }
+
+        // Unveränderte, vollständige PDF-Datei: Original unverändert speichern
+        if let Source = Pages.first?.Source,
+           Pages.count == Source.Document.pageCount,
+           Pages.enumerated().allSatisfy({ Index, Page in
+               Page.Source === Source && Page.PdfPage === Source.Document.page(at: Index)
+           }) {
+            return Source.OriginalData
+        }
+
+        // Gemischt oder geändert: Seiten mit PDFKit zusammenfügen
+        let Output = PDFDocument()
+        var KeepAlive: [PDFDocument] = []
+        var Run: [ScannedPage] = []
+
+        func Append(_ Page: PDFPage) {
+            if let Copy = Page.copy() as? PDFPage {
+                Output.insert(Copy, at: Output.pageCount)
+            }
+        }
+
+        func FlushImages() {
+            guard !Run.isEmpty else { return }
+            if let Rendered = PDFDocument(data: BuildImages(Pages: Run, Title: Title)) {
+                KeepAlive.append(Rendered)
+                for Index in 0..<Rendered.pageCount {
+                    if let Page = Rendered.page(at: Index) { Append(Page) }
+                }
+            }
+            Run = []
+        }
+
+        for Page in Pages {
+            if let PdfPage = Page.PdfPage {
+                FlushImages()
+                Append(PdfPage)
+            } else {
+                Run.append(Page)
+            }
+        }
+        FlushImages()
+
+        Output.documentAttributes = [
+            PDFDocumentAttribute.titleAttribute: Title,
+            PDFDocumentAttribute.creatorAttribute: "ScanToFolder",
+        ]
+        let Result = Output.dataRepresentation() ?? Data()
+        withExtendedLifetime(KeepAlive) {}
+        withExtendedLifetime(Pages) {}
+        return Result
+    }
+
+    /// PDF aus Bildseiten: je Seite das Bild und darüber unsichtbarer Text
+    static func BuildImages(Pages: [ScannedPage], Title: String) -> Data {
         let Format = UIGraphicsPDFRendererFormat()
         Format.documentInfo = [
             kCGPDFContextTitle as String: Title,

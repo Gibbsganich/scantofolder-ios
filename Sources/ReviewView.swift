@@ -16,6 +16,7 @@ struct ReviewView: View {
 
     @AppStorage(SettingsKey.FilePrefix) private var FilePrefix = "Scan"
     @AppStorage(SettingsKey.DateFirst) private var DateFirst = true
+    @AppStorage(SettingsKey.ShowPreview) private var ShowPreview = true
 
     @State private var FileName = ""
     @State private var SelectedPath: String?
@@ -62,9 +63,12 @@ struct ReviewView: View {
                         }
                     }
                 }
+
+                if Folders.RootUrl != nil {
+                    SearchFieldSection
+                }
             }
             .listStyle(.insetGrouped)
-            .searchable(text: $SearchText, prompt: "Ordner suchen")
             .navigationTitle("Scan ablegen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { TopBar }
@@ -121,6 +125,7 @@ struct ReviewView: View {
 
     private var DocumentSection: some View {
         Section {
+            if ShowPreview {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(Array(Pages.enumerated()), id: \.element.id) { Index, Page in
@@ -161,6 +166,7 @@ struct ReviewView: View {
                     .buttonStyle(.borderless)
                 }
                 .padding(.vertical, 4)
+            }
             }
 
             HStack {
@@ -259,6 +265,30 @@ struct ReviewView: View {
             Tree.Reveal(Item.RelativePath)
         }
         .listRowBackground(IsSelected ? Color.accentColor.opacity(0.12) : nil)
+    }
+
+    /// Suchfeld am Ende der Ordnerliste
+    private var SearchFieldSection: some View {
+        Section {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Ordner suchen", text: $SearchText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                if !SearchText.isEmpty {
+                    Button {
+                        SearchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Suche löschen")
+                }
+            }
+        }
     }
 
     @ViewBuilder

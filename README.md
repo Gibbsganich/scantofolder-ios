@@ -39,6 +39,7 @@ Dateiname vorgeschlagen. Nach dem Speichern einer übergebenen Datei startet kei
 - **Cloud:** Zugang per öffentlichem Upload-Link oder Benutzerkonto (WebDAV-Ordneradresse, Benutzer, App-Passwort);
   wahlweise nach dem Upload neuer Scan. Passwörter liegen im Schlüsselbund.
 - **Texterkennung**, **Bildqualität** (Klein/Mittel/Hoch), Scanner beim Start öffnen, nach dem Speichern neuer Scan
+- **Vorschau anzeigen:** ausgeschaltet zeigt die Ablage nur den Dateinamen und mehr Ordner
 
 ## App bauen
 
@@ -69,6 +70,7 @@ https://github.com/Gibbsganich/scantofolder-ios/blob/main/DATENSCHUTZ.md
 
 | Version | Änderungen |
 |---|---|
+| 1.3.0 | Einstellung „Vorschau anzeigen“ (ohne Seitenvorschau mehr Platz für die Ordner); Ordnersuche am Ende der Ordnerliste |
 | 1.2.0 | PDF- und Bilddateien übernehmen (Teilen/Öffnen in, „PDF oder Bild öffnen“, Anhängen über +); Scannen wird dabei übersprungen |
 | 1.1.0 | Buttons „E-Mail“ (PDF als Anhang) und „Cloud“ (Upload in die Nextcloud) mit Einstellungen wie in Dictate |
 | 1.0.0 | Erste Version: mehrseitiger Scan, durchsuchbares PDF, Ordnerbaum aus iCloud, Speichern, Teilen, automatischer neuer Scan |

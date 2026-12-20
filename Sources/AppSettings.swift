@@ -11,6 +11,7 @@ enum SettingsKey {
     static let Quality = "ImageQuality"
     static let AutoStartScan = "AutoStartScan"
     static let NewScanAfterSave = "NewScanAfterSave"
+    static let ShowPreview = "ShowPreview"
 }
 
 enum AppInfo {

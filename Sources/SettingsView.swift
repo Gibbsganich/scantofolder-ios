@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.Quality) private var Quality: ImageQuality = .Medium
     @AppStorage(SettingsKey.AutoStartScan) private var AutoStartScan = true
     @AppStorage(SettingsKey.NewScanAfterSave) private var NewScanAfterSave = true
+    @AppStorage(SettingsKey.ShowPreview) private var ShowPreview = true
 
     @Bindable private var Cloud = CloudSettings.Shared
 
@@ -60,10 +61,11 @@ struct SettingsView: View {
                     }
                     Toggle("Scanner beim Start öffnen", isOn: $AutoStartScan)
                     Toggle("Nach dem Speichern neuer Scan", isOn: $NewScanAfterSave)
+                    Toggle("Vorschau anzeigen", isOn: $ShowPreview)
                 } header: {
                     Text("Scannen")
                 } footer: {
-                    Text("Bildqualität „Mittel“ ergibt meist 150–400 KB pro Seite.")
+                    Text("Bildqualität „Mittel“ ergibt meist 150–400 KB pro Seite. Ohne Vorschau zeigt die Ablage nur den Dateinamen und bietet mehr Platz für die Ordner.")
                 }
 
                 Section {

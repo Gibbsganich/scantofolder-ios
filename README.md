@@ -10,7 +10,7 @@ Mehrseitige Dokumente scannen, daraus ein **durchsuchbares PDF** (Texterkennung)
 2. **Aufbereiten:** Die Seiten werden verkleinert, komprimiert und per Texterkennung (Deutsch/Englisch, auf dem Gerät)
    ausgewertet. Der Text liegt unsichtbar über dem Bild – das PDF ist durchsuchbar, Text lässt sich markieren und kopieren.
 3. **Ablegen:** Es erscheinen der Ablageordner und alle Unterordner (aufklappbar, mit Suche und „Zuletzt verwendet“).
-   - Dateiname anpassen (Vorschlag aus den Einstellungen, z. B. `2026-12-14 09-15 Scan`)
+   - Dateiname anpassen (Vorschlag aus den Einstellungen, z. B. `2026-12-14-091530 Scan`)
    - Zielordner antippen → **Speichern**. Gibt es den Namen schon, wird „(2)“ angehängt.
    - **E-Mail** öffnet eine neue E-Mail mit dem PDF als Anhang (Empfänger und Betreff aus den Einstellungen).
    - **Cloud** lädt das PDF per WebDAV in die Nextcloud (DMP-Cloud) – wie in Dictate per Upload-Link oder Benutzerkonto.
@@ -70,6 +70,7 @@ https://github.com/Gibbsganich/scantofolder-ios/blob/main/DATENSCHUTZ.md
 
 | Version | Änderungen |
 |---|---|
+| 1.3.1 | Dateiname nach dem Schema `yyyy-MM-dd-HHmmss Scan` (mit Sekunden) |
 | 1.3.0 | Einstellung „Vorschau anzeigen“ (ohne Seitenvorschau mehr Platz für die Ordner); Ordnersuche am Ende der Ordnerliste |
 | 1.2.0 | PDF- und Bilddateien übernehmen (Teilen/Öffnen in, „PDF oder Bild öffnen“, Anhängen über +); Scannen wird dabei übersprungen |
 | 1.1.0 | Buttons „E-Mail“ (PDF als Anhang) und „Cloud“ (Upload in die Nextcloud) mit Einstellungen wie in Dictate |

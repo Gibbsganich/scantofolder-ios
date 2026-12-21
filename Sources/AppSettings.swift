@@ -59,7 +59,7 @@ enum FileNamer {
     static func Make(Prefix: String, DateFirst: Bool, Date: Date = Date()) -> String {
         let Formatter = DateFormatter()
         Formatter.locale = Locale(identifier: "de_DE")
-        Formatter.dateFormat = "yyyy-MM-dd HH-mm"
+        Formatter.dateFormat = "yyyy-MM-dd-HHmmss"
         let Stamp = Formatter.string(from: Date)
         let Name = Prefix.trimmingCharacters(in: .whitespacesAndNewlines)
         if Name.isEmpty { return Stamp }
